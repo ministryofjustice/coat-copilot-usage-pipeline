@@ -151,6 +151,7 @@ jobs:
           } >> "${GITHUB_OUTPUT}"
 
       - name: Fail on Findings
+        id: fail_build
         if: steps.process_scan_result.outputs.critical-count > 0 || steps.process_scan_result.outputs.high-count > 0
         shell: bash
         env:
@@ -159,3 +160,26 @@ jobs:
         run: |
           echo "Found ${CRITICAL_COUNT} critical and ${HIGH_COUNT} high severity fixable vulnerabilities"
           exit 1
+
+      - name: Prepare Slack webhook
+        if: failure() && steps.fail_build.outcome == 'failure' && github.event_name == 'schedule'
+        id: slack_webhook
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.COAT_NOTIFICATIONS_SLACK_WEBHOOK }}
+        run: |
+          url=$(printf '%s' "${SLACK_WEBHOOK_URL}" | tr -d '[:space:]"')
+          echo "::add-mask::${url}"
+          echo "url=${url}" >> "${GITHUB_OUTPUT}"
+
+      - name: Slack CVE Alert
+        if: failure() && steps.fail_build.outcome == 'failure' && github.event_name == 'schedule'
+        id: slack_cve_alert
+        uses: slackapi/slack-github-action@dcb1066f776dd043e64d0e8ba94ca15cc7e1875d # v4.0.0
+        with:
+          webhook-type: incoming-webhook
+          webhook: ${{ steps.slack_webhook.outputs.url }}
+          payload: |
+            {
+              "repository": "${{ github.repository }}",
+              "run_id": "https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            }
