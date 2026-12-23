@@ -1,6 +1,6 @@
 # COAT Copilot Usage Pipeline — AI Credits Extraction
 
-[![Ministry of Justice Repository Compliance Badge](https://github-community.service.justice.gov.uk/repository-standards/api/analytical-platform-airflow-python-template/badge)](https://github-community.service.justice.gov.uk/repository-standards/analytical-platform-airflow-python-template)
+[![MOJ Repository Compliance Badge](https://github-community.service.justice.gov.uk/repository-standards/api/coat-copilot-usage-pipeline/badge)](https://github-community.service.justice.gov.uk/repository-standards/technical-standard/repositories/coat-copilot-usage-pipeline)
 
 This repository contains a Python pipeline that runs as a container on the
 Analytical Platform's [Airflow infrastructure](https://github.com/ministryofjustice/analytical-platform-airflow).
